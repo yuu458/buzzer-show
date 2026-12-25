@@ -32,6 +32,10 @@ h1{margin:0}button:focus-visible,input:focus-visible{outline:3px solid #fff;outl
 #play.warte #pbuzz .dome{filter:brightness(.8)}#play.ich{background:#14562b}#play.ich #pbuzz .dome{filter:none}#play.ich #pbuzz{box-shadow:0 0 0 6px #fff,0 0 80px var(--c)}
 #pleave{border:0;background:none;color:#bdbacf;font:600 1rem system-ui;min-height:44px;padding:0 16px;cursor:pointer}
 
+@media (max-height:620px) and (orientation:portrait){#play{gap:18px!important}}
+#pwach{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#302f3a;color:#fff;font:700 .9rem system-ui;cursor:pointer}
+#pwach[aria-pressed=true]{background:#f2c94c;color:#14131c}#play{padding-top:calc(68px + env(safe-area-inset-top,0px))}
+#wakevid{position:fixed;top:0;left:0;width:2px;height:2px;opacity:.01;pointer-events:none}
 #jcolors{grid-template-columns:repeat(7,1fr)!important}
 @media (orientation:landscape) and (min-width:520px) and (max-height:520px){
 #join{padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
@@ -47,7 +51,7 @@ h1{margin:0}button:focus-visible,input:focus-visible{outline:3px solid #fff;outl
 <body>
 <div id="zu"><b>Buzzer-Show</b><span id="zutext">Einen Moment …</span></div>
 <div id="join" hidden><form id="jform" novalidate><h1>Mitspielen</h1><label for="jname">Dein Name</label><input id="jname" maxlength="20" autocomplete="off" enterkeyhint="go"><div id="jcolors" role="group" aria-label="Farbe deines Buzzers"></div><p id="jerr" role="alert"></p><button>Zum Buzzer</button></form></div>
-<div id="play" hidden><div><div id="pname"></div><div id="ppts"></div></div><button id="pbuzz" aria-label="Buzzer"><span class="dome"></span></button><div id="pstate" role="status"></div><button id="pleave">Spiel verlassen</button></div>
+<div id="play" hidden><div><div id="pname"></div><div id="ppts"></div></div><button id="pbuzz" aria-label="Buzzer"><span class="dome"></span></button><div id="pstate" role="status"></div><button id="pwach" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><span>Bildschirm anlassen</span></button><button id="pleave">Spiel verlassen</button></div>
 <script>
 (async()=>{
 const $=id=>document.getElementById(id),hash=location.hash.slice(1);
@@ -103,18 +107,34 @@ const okColor=c=>FARBEN.includes(c)?c:FARBEN[0],okName=n=>String(n||'').replace(
 const mk=(tag,cls,text,parent)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;if(parent)parent.append(e);return e};
 
 // ----- Spieler -----
-let lock=null,wachWill=false;const wachAn=async()=>{wachWill=true;try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch(e){}};
-document.addEventListener('visibilitychange',()=>{if(wachWill&&!document.hidden)wachAn()});
+// Bildschirm anlassen: Wake Lock des Browsers, sonst ein unsichtbares, stummes Video als Ersatz (wie beim Host).
+const WACH='data:video/mp4;base64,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mjgK+oABGCAHARggBwEYIAcBGCAHAAAABkGaVAK+oAEYIAcBGCAHARggBwEYIAcAAAAFQZpgFfUBGCAHARggBwEYIAcBGCAHAAAABUGagBX1ARggBwEYIAcBGCAHARggBwAAAAVBmqAV9QEYIAcBGCAHARggBwEYIAcAAAAFQZrAFfUBGCAHARggBwEYIAcBGCAHAAAABUGa4BX1ARggBwEYIAcBGCAHARggBwAAAAVBmwAV9QEYIAcBGCAHARggBwEYIAcAAAAFQZsgFfUBGCAHARggBwEYIAcBGCAHAAAABUGbQBX1ARggBwEYIAcBGCAHAAAABUGbYBX1ARggBwEYIAcBGCAHARggBwAAAAVBm4AV9QEYIAcBGCAHARggBwEYIAcAAAAFQZugFfUBGCAHARggBwEYIAcBGCAHAAAABUGbwBX1ARggBwEYIAcBGCAHARggBwAAAAVBm+AV9QEYIAcBGCAHARggBwEYIAcAAAAFQZoAFPUBGCAHARggBwEYIAcBGCAHAAAABUGaIBT1ARggBwEYIAcBGCAHARggBwAAAAVBmkAU9QEYIAcBGCAHARggBwEYIAcAAAAFQZpgEvUBGCAHARggBwEYIAcBGCAH';
+const wach={on:false,lock:null,vid:null};
+const wachBild=t=>{const b=$('pwach');b.setAttribute('aria-pressed',wach.on);b.lastElementChild.textContent=t||(wach.on?'Bildschirm bleibt an':'Bildschirm anlassen')};
+async function wachHalten(){
+ if(!wach.vid){const v=wach.vid=document.createElement('video');v.id='wakevid';v.loop=v.muted=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.src=WACH;document.body.append(v)}
+ const spielt=wach.vid.play().then(()=>true,()=>false);// sofort starten, solange der Fingertipp noch gilt
+ try{if(!wach.lock||wach.lock.released)wach.lock=await navigator.wakeLock.request('screen')}catch(e){wach.lock=null}
+ const ok=await spielt;if(!wach.on){wachLos();return false}
+ if(wach.lock)wach.vid.pause();return !!wach.lock||ok}
+function wachLos(){if(wach.lock)wach.lock.release().catch(()=>{});wach.lock=null;if(wach.vid)wach.vid.pause()}
+async function wachAn(selbst){if(wach.on)return;wach.on=true;wachBild();const ok=await wachHalten();if(!wach.on||ok)return;wach.on=false;wachBild(selbst?'Geht hier leider nicht':'')}
+function wachAus(){wach.on=false;wachLos();wachBild()}
+$('pwach').onclick=()=>{if(wach.on){tab.set('wach','0');wachAus()}else{tab.set('wach','1');wachAn(true)}};
+// Von allein an, außer jemand hat es ausgeschaltet. Nach dem Neuladen klappt es manchmal erst beim ersten Tippen.
+const wachAuto=()=>{if(!$('play').hidden&&tab.get('wach')!=='0')wachAn()};
+let wachVersuch=0;addEventListener('pointerup',e=>{if(!wach.on&&wachVersuch<2&&!e.target.closest?.('#pwach')&&!$('play').hidden){wachVersuch++;wachAuto()}});
+document.addEventListener('visibilitychange',()=>{if(!wach.on)return;if(document.hidden){if(wach.vid)wach.vid.pause()}else wachHalten().then(ok=>{if(!ok&&wach.on){wach.on=false;wachBild()}})});
 
 const me={id:'',n:'',c:FARBEN[0],net:null,state:null,off:null,best:1e9,q:0,pressed:0,seenHost:0};
 const tab={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 function joinView(){const v=$('join'),code=PLAYER;v.hidden=false;$('jname').value=tab.get('n')||'';me.c=okColor(tab.get('c')||FARBEN[Math.random()*FARBEN.length|0]);
  const box=$('jcolors');box.textContent='';FARBEN.forEach((c,i)=>{const b=mk('button','',undefined,box);b.type='button';b.style.background=c;b.setAttribute('aria-label',FNAME[i]);b.setAttribute('aria-pressed',c===me.c);b.onclick=()=>{me.c=c;[...box.children].forEach(x=>x.setAttribute('aria-pressed',x===b))}});
  $('jform').onsubmit=e=>{e.preventDefault();const n=okName($('jname').value);if(!n){$('jerr').textContent='Gib bitte deinen Namen ein.';$('jname').focus();return}
-  $('jerr').textContent='';document.activeElement.blur();wachAn();joinGame(n,code)};
+  $('jerr').textContent='';document.activeElement.blur();joinGame(n,code)};
  if(tab.get('n')&&tab.get('code')===code&&code)joinGame(okName(tab.get('n')),code)}
 function joinGame(n,code){me.n=n;me.code=code;me.id=tab.get('id')||rnd(12);tab.set('id',me.id);tab.set('n',n);tab.set('c',me.c);tab.set('code',code);
- Object.assign(me,{state:null,q:0,off:null,best:1e9,pressed:0,seenHost:0,ended:false,since:Date.now()});$('join').hidden=true;$('play').hidden=false;$('play').style.setProperty('--c',me.c);$('pname').textContent=n;
+ Object.assign(me,{state:null,q:0,off:null,best:1e9,pressed:0,seenHost:0,ended:false,since:Date.now()});$('join').hidden=true;$('play').hidden=false;$('play').style.setProperty('--c',me.c);$('pname').textContent=n;wachAuto();
  const up=o=>me.net.send(Object.assign({id:me.id},o));me.up=up;
  const hi=()=>{up({k:'hi',n:me.n,c:me.c})},ping=()=>up({k:'p',t0:Date.now()});
  me.net=mqtt(code,'p',o=>{const now=Date.now();
@@ -124,7 +144,7 @@ function joinGame(n,code){me.n=n;me.code=code;me.id=tab.get('id')||rnd(12);tab.s
   if(o.k==='x'){me.ended=true;me.state=null}else if(o.k==='s'){me.ended=false;if(!me.state||me.state.r!==o.r)me.pressed=0;me.state={r:o.r,o:!!o.o,w:o.w,n:okName(o.n),out:Array.isArray(o.x)&&o.x.includes(me.id)};const s=o.p&&typeof o.p==='object'?o.p[me.id]:0;$('ppts').textContent=[Number.isInteger(o.f)&&o.f>0?'Frage '+o.f:'',Number.isInteger(s)?s===1?'1 Punkt':s+' Punkte':''].filter(Boolean).join(' · ')}drawPlay()},
   n=>{me.up2=n;if(n){hi();[0,250,500,900].forEach(d=>setTimeout(ping,d))}drawPlay()});
  clearInterval(me.t);let i=0;me.t=setInterval(()=>{i++;if(i%3===0)hi();if(i%10===0){me.best+=5;ping()}drawPlay()},1000);drawPlay()}
-function stopPlay(){if(me.net)me.net.close();clearInterval(me.t);tab.set('n','');$('play').hidden=true}
+function stopPlay(){wachAus();if(me.net)me.net.close();clearInterval(me.t);tab.set('n','');$('play').hidden=true}
 function thrown(){stopPlay();try{localStorage.setItem('entfernt',me.code)}catch(e){}$('zu').hidden=false;$('zutext').textContent='Der Host hat dich aus diesem Spiel entfernt.'}
 function drawPlay(){const s=me.state,alive=me.up2&&s&&Date.now()-me.seenHost<7000,v=$('play');let t,cls='zu2';
  if(me.ended)t='Die Gameshow ist beendet';
