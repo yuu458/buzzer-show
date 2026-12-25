@@ -67,6 +67,20 @@ button.kr{cursor:pointer;touch-action:manipulation;background:#fffbe3}.kr.wahl{b
 @media (orientation:landscape) and (min-width:520px) and (max-height:520px){.knp{padding:6px 10px 8px}.knd{--w:min(6.4vw,48px);gap:min(1.6vw,12px);padding:10px 0 8px}.knt{font-size:1.1rem}.kntip{font-size:.82rem}.knb button{min-height:42px;font-size:.95rem}.knl{margin-top:6px}.kr{min-height:34px}}
 @media (orientation:landscape) and (min-width:1000px) and (min-height:600px){.kns{--gr:70px;--kl:38px;padding:10px}.kr b.jetzt{font-size:1.3rem}.knd{--w:min(6.4vw,92px);gap:min(1.8vw,24px);padding:34px 0 28px}.knt{font-size:2.1rem}.kr{min-height:calc((100dvh - 262px)/20)}.knl{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){.kc{transition-duration:.01s}.schuettel .kk{animation:none}}
+/* großer Bildschirm: oben wer dran ist, links Würfel, in der Mitte das Blatt, rechts die anderen klein */
+.kns[hidden]{display:none}.knf:not(.gross) .knn{display:none}
+.knf.gross{max-width:1500px;gap:14px 20px}.gross .knt{grid-column:1/-1;font-size:2rem;line-height:1.2;min-height:1.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gross .knp{container-type:inline-size;border-radius:18px;border-top:2px solid #0b3522}.gross .knd{--w:min(15cqw,88px);gap:min(3.4cqw,22px);padding:20px 0 16px}.gross:not(.ende) .knl{display:none}
+.gross .knz{position:relative;min-width:0}.gross .kns{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .85s cubic-bezier(.45,.05,.2,1),box-shadow .85s}.gross .kns.mini{box-shadow:0 0 0 5px #0b3522;pointer-events:none}
+.gross.schmal .kns{--gr:62px;--kl:27px;padding:8px}.gross.schmal .kr{grid-template-columns:minmax(0,1fr) 0 var(--sp)}.gross.schmal .kr small{visibility:hidden;padding:0;width:0;overflow:hidden}.gross.schmal .kr span{font-size:.88rem}
+.knn{position:absolute;left:0;top:0;z-index:4;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;align-content:start;height:28px;padding:0 6px;border:0;border-radius:10px;background:none;color:#fff;font:700 .95rem/28px system-ui;text-align:left;cursor:pointer;transition:transform .85s cubic-bezier(.45,.05,.2,1),width .85s,height .85s,opacity .3s}
+.knn i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1.5px #fff8}.knn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.knn b{font-weight:900}.knn.weg{opacity:0;pointer-events:none}
+.knn em{position:absolute;left:50%;bottom:8px;translate:-50%;padding:0 10px;border-radius:12px;background:#ffd84d;color:#1b1a10;font:800 .78rem/24px system-ui;white-space:nowrap;opacity:0;transition:opacity .3s}.knn.gleich em{opacity:1}.knn:focus-visible{outline:3px solid #ffd84d}
+.gross .kr span{white-space:nowrap}.gross .kr small{overflow:hidden;text-overflow:ellipsis}.gross .kr:not(.kopf) :is(span,small){padding-block:0}
+@media (orientation:portrait){.gross .kr{min-height:max(29px,calc((100dvh - 500px)/20))}}
+.ruhig .kns,.ruhig .knn{transition:none!important}
+@media (orientation:landscape) and (min-width:1000px) and (min-height:600px){.knf.gross{grid-template-columns:minmax(0,1fr) minmax(0,2.15fr);align-items:center}.gross .kr{min-height:max(24px,calc((100dvh - 285px)/20))}}
+@media (prefers-reduced-motion:reduce){.gross .kns,.knn{transition:none}}
 /* Pfeile zum Blättern: nur mit Maus oder Touchpad */
 .pfeil{display:none}
 @media (hover:hover) and (pointer:fine){.pfeil:not([hidden]){position:fixed;top:50%;translate:0 -50%;z-index:12;display:grid;place-items:center;width:48px;height:72px;padding:0;border:0;border-radius:16px;background:#403e4dcc;color:#fff;cursor:pointer;transition:background .15s}
@@ -96,7 +110,7 @@ button.kr{cursor:pointer;touch-action:manipulation;background:#fffbe3}.kr.wahl{b
 #pwrap #pbuzz{touch-action:pan-x}
 /* große Bildschirme: Würfel und Karte mittig statt oben am Rand */
 @media (min-width:700px) and (min-height:600px){#pknw{display:grid;padding-top:8px;padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}#pkn{width:100%;margin:auto}#pkn .knp{border-radius:18px;border-top:2px solid #0b3522}}
-@media (orientation:landscape) and (min-width:1000px) and (min-height:600px){#pkn{align-items:center}#pkn .kr{min-height:calc((100dvh - 210px)/20)}}
+@media (orientation:landscape) and (min-width:1000px) and (min-height:600px){#pkn{align-items:center}#pkn .kr{min-height:calc((100dvh - 246px)/20)}}
 @media (hover:hover) and (pointer:fine){#pknw{padding-inline:68px}#pwrap>#play{padding-inline:68px}#pwrap #pbuzz{max-width:100%;--s:min(calc(100vw - 150px),calc((100dvh - 385px)*.88),460px)}}
 @media (hover:hover) and (pointer:fine) and (orientation:landscape) and (min-width:520px) and (max-height:520px){#pwrap #pbuzz{--s:min(calc(100dvh - 40px),42vw)}#ptabs{right:68px}}
 .pfeil:not([hidden]){z-index:42}#pwrap:has(#play[hidden])~.pfeil:not([hidden]){display:none}
@@ -233,27 +247,56 @@ const knLeer=()=>({s:Array(13).fill(null),h:[]});
 const KDREH=[[0,0],[-90,0],[0,-90],[0,90],[90,0],[0,180]],KAUGEN=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
 // root: Platz für das Feld; ich(): eigene Kennung; tun(o): Zug an den Host; ton(): Würfelgeräusch
 function knFeld(root,ich,tun,ton){root.classList.add('knf');
- root.innerHTML='<section class="knp"><div class="knt" role="status"></div><div class="knd"></div><div class="kntip"></div><div class="knb"><button class="knw"></button><button class="kne"></button></div><ul class="knl"></ul></section><section class="kns" aria-label="Dein Kniffelblatt"></section>';
- const q=c=>root.querySelector('.'+c),W=[];let V=null,B=knLeer(),key='',halt=0,wahl=-1,sig='',roll=0,wart=0;
+ root.innerHTML='<section class="knp"><div class="knt" role="status"></div><div class="knd"></div><div class="kntip"></div><div class="knb"><button class="knw"></button><button class="kne"></button></div><ul class="knl"></ul></section><div class="knz"></div>';
+ const q=c=>root.querySelector('.'+c),W=[];let V=null,B=knLeer(),key='',halt=0,wahl=-1,roll=0,wart=0,A={};
  for(let i=0;i<5;i++){const b=document.createElement('button');b.className='kw';b.innerHTML='<span class="kk"><span class="kc">'+KAUGEN.map((p,n)=>`<span class="kx x${n+1}">`+Array.from({length:9},(_,j)=>`<i${p.includes(j)?' class="a"':''}></i>`).join('')+'</span>').join('')+'</span></span>';
   b.onclick=()=>{if(!dran()||!V.r||V.r>2||roll)return;halt^=1<<i;tun({a:'halt',g:V.g,t:V.t,r:V.r,h:halt});zeig()};q('knd').append(b);W.push({b,c:b.querySelector('.kc'),x:0,y:0,n:0})}
  const dran=()=>!!V&&!V.e&&!V.off&&V.c===ich(),name=()=>(V.p.find(p=>p[0]===V.c)||[])[1]||'';
  function dreh(w,n,wild){const[x,y]=KDREH[n-1],r=wild?360*(1+Math.floor(Math.random()*2)):0;w.x=Math.ceil(w.x/360)*360+r+x;w.y=Math.ceil(w.y/360)*360+r+y;w.n=n;w.c.style.transition=wild?'':'none';w.c.style.transform=`rotateX(${w.x}deg) rotateY(${w.y}deg)`}
  q('knw').onclick=()=>{if(!dran()||V.r>2||roll||wart)return;const h=V.r?halt:0;if(h===31)return;wart=Date.now();wahl=-1;ton();W.forEach((w,i)=>{if(!(h>>i&1))w.b.classList.add('schuettel')});tun({a:'wurf',g:V.g,t:V.t,r:V.r,h});zeig()};
  q('kne').onclick=()=>{if(!dran()||!V.r||wahl<0||roll||wart)return;wart=Date.now();tun({a:'feld',g:V.g,t:V.t,r:V.r,f:wahl});zeig()};
- q('kns').onclick=e=>{const b=e.target.closest('button');if(!b||!dran()||roll||wart)return;const f=+b.dataset.f;wahl=wahl===f?-1:f;zeig()};
- function blatt(){const s=knSumme(B),mein=dran()&&V.r>0&&!roll,sp=B.h.length,s2=JSON.stringify([B,mein&&V.d,mein,wahl]);if(s2===sig)return;sig=s2;
+ // ----- Blätter: Auf großen Bildschirmen liegt das Blatt von dem, der dran ist, groß in der Mitte, die anderen klein rechts. -----
+ // Es sind immer dieselben Karten, sie werden nur verschoben und verkleinert. Auf dem Handy ist nur das eigene Blatt zu sehen.
+ const buehne=q('knz'),gross=matchMedia('(min-width:700px) and (min-height:600px)'),K=new Map();let basis=null,haltBis=0,haltT=0,schau=null,zug='';
+ const karte=id=>{const el=document.createElement('section'),b=document.createElement('button');el.className='kns';b.className='knn';b.innerHTML='<i></i><span></span><b></b><em>als Nächstes</em>';b.onclick=()=>{const m=mitte();schau=k.id===basis?null:k.id;if(mitte()!==m)zeig()};buehne.append(el,b);const k={id,el,b,sig:''};return k};
+ const E=karte(null);E.el.onclick=e=>{const b=e.target.closest('button');if(!b||!dran()||roll||wart)return;const f=+b.dataset.f;wahl=wahl===f?-1:f;zeig()};
+ const holK=id=>id===ich()?E:K.get(id),bl=id=>id===ich()?B:A[id]||knLeer(),mitte=()=>schau&&holK(schau)?schau:basis;
+ function blaetter(){const ps=V?V.p:[],g=gross.matches;E.id=ich();
+  K.forEach((k,id)=>{if(!g||id===ich()||!ps.some(p=>p[0]===id)){k.el.remove();k.b.remove();K.delete(id)}});
+  let neu=false;if(g)ps.forEach(p=>{if(p[0]!==ich()&&!K.has(p[0])){K.set(p[0],karte(p[0]));neu=true}});
+  E.el.hidden=g&&ps.length>0&&!ps.some(p=>p[0]===ich());blatt(E,B,true);K.forEach((k,id)=>blatt(k,bl(id),false));
+  const soll=!ps.length?ich():V.e?[...ps].sort((a,b)=>knSumme(bl(b[0])).e-knSumme(bl(a[0])).e)[0][0]:V.c;
+  // Nach dem Eintragen bleibt das Blatt noch kurz liegen, damit alle die Punkte sehen.
+  const z=V?V.g+'/'+V.t:'';if(z!==zug){const weiter=zug&&V&&zug.split('/')[0]===String(V.g)&&soll!==basis;zug=z;schau=null;clearTimeout(haltT);haltBis=weiter?Date.now()+900:0;if(weiter)haltT=setTimeout(zeig,920)}
+  if(Date.now()>=haltBis||!ps.some(p=>p[0]===basis))basis=soll;lege(!neu)}
+ function lege(sanft){const ps=V?V.p:[];root.classList.toggle('gross',gross.matches);const t=q('knt'),ziel=gross.matches?root:q('knp');if(t.parentElement!==ziel)ziel.prepend(t);
+  if(!gross.matches){buehne.style.height='';['width','transform','zIndex'].forEach(x=>E.el.style[x]='');E.el.classList.remove('mini');root.classList.remove('schmal');return}
+  const SW=buehne.clientWidth;if(!SW)return;const M=mitte();let L;
+  if(V&&V.e)L=[...ps].sort((a,b)=>knSumme(bl(a[0])).e-knSumme(bl(b[0])).e).map(p=>p[0]).filter(x=>x!==basis);
+  else{const i=ps.findIndex(p=>p[0]===basis),o=[...ps.slice(i+1),...ps.slice(0,Math.max(i,0))];L=[...o.filter(p=>p[3]>0),...o.filter(p=>!p[3])].map(p=>p[0])}
+  if(M!==basis)L=L.map(x=>x===M?basis:x);
+  const n=L.length,TW=n?Math.max(140,Math.min(280,SW*.27)):0,G=n?18:0,bw=Math.floor(Math.min(SW-TW-G,680)),alle=[E,...K.values()];if(!sanft)root.classList.add('ruhig');
+  root.classList.toggle('schmal',bw<35*parseFloat(getComputedStyle(document.documentElement).fontSize));alle.forEach(k=>k.el.style.width=bw+'px');const m=holK(M)||E,H=m.el.offsetHeight,KO=28,A1=12;let s=0,c=1;
+  for(let x=1;x<4&&n;x++){const r=Math.ceil(n/x),y=Math.min((TW-(x-1)*8)/x/bw,((H-(r-1)*A1)/r-KO)/H);if(y>s){s=y;c=x}}
+  const r=Math.ceil(n/c),tw=bw*s,th=H*s+KO,gh=r*th+(r-1)*A1,ox=Math.max(0,(SW-bw-G-(n?c*tw+(c-1)*8:0))/2);buehne.style.height=H+'px';
+  m.el.style.transform=`translate(${ox}px,0)`;m.el.classList.remove('mini');m.el.style.zIndex=3;m.b.classList.add('weg');m.b.tabIndex=-1;m.b.style.transform=`translate(${ox}px,0)`;m.b.style.width=bw+'px';m.b.style.height=H+'px';
+  L.forEach((id,i)=>{const k=holK(id),p=ps.find(p=>p[0]===id);if(!k||!p)return;const x=ox+bw+G+(c-1-Math.floor(i/r))*(tw+8),y=(H-gh)/2+gh-(i%r+1)*th-(i%r)*A1;
+   k.el.classList.add('mini');k.el.style.zIndex=1;k.el.style.transform=`translate(${x}px,${y+KO}px) scale(${s})`;k.b.classList.remove('weg');k.b.tabIndex=0;k.b.style.transform=`translate(${x}px,${y}px)`;k.b.style.width=tw+'px';k.b.style.height=th+'px';
+   k.b.classList.toggle('gleich',!i&&!V.e&&M===basis&&p[3]>0);const e=knSumme(bl(id)).e;k.b.children[0].style.background=p[2];k.b.children[1].textContent=id===ich()?p[1]+' (du)':p[1];k.b.children[2].textContent=e;k.b.children[3].textContent=tw<125?'gleich':'als Nächstes';k.b.setAttribute('aria-label',`Blatt von ${p[1]}, ${e} Punkte, groß ansehen`)});
+  if(!sanft){buehne.offsetWidth;root.classList.remove('ruhig')}}
+ let breit=0;new ResizeObserver(()=>{if(buehne.clientWidth!==breit){breit=buehne.clientWidth;lege(false)}}).observe(buehne);addEventListener('resize',()=>lege(false));gross.addEventListener('change',()=>zeig());
+ function blatt(k,B,eigen){const s=knSumme(B),mein=eigen&&dran()&&V.r>0&&!roll,sp=B.h.length,s2=JSON.stringify([B,mein&&V.d,mein,eigen&&wahl]);if(s2===k.sig)return;k.sig=s2;k.el.setAttribute('aria-label',eigen?'Dein Kniffelblatt':'Kniffelblatt von '+((V&&V.p.find(p=>p[0]===k.id)||[])[1]||''));
   const alt=B.h.map(b=>({b,z:knSumme(b)})),zell=(v,c)=>`<b class="${c||''}">${v??''}</b>`,
   reihe=(txt,regel,wert,cls,f)=>{const frei=mein&&f!==undefined&&B.s[f]===null,moegl=frei?knPunkte(V.d,f):0,jetzt=f===undefined?wert(B,s):B.s[f];let z='';
    for(let i=0;i<6;i++)z+=i===sp?(frei?zell(moegl,'jetzt kann'):zell(f!==undefined&&jetzt===0?'—':jetzt,'jetzt')):alt[i]?zell(f===undefined?wert(alt[i].b,alt[i].z):alt[i].b.s[f]===0?'—':alt[i].b.s[f]):zell('');
    const t=frei?'button':'div';return`<${t} class="kr ${cls||''}${f===wahl&&frei?' wahl':''}"${frei?` data-f="${f}" aria-pressed="${f===wahl}"`:''}><span>${txt}</span><small>${regel}</small>${z}</${t}>`};
-  q('kns').style.setProperty('--sp',[0,1,2,3,4,5].map(i=>i===sp?'var(--gr)':'var(--kl)').join(' '));
-  q('kns').innerHTML='<div class="kr kopf"><span>Kniffel</span><small>Spielregel</small>'+[1,2,3,4,5,6].map(i=>`<b class="${i===sp+1?'jetzt':''}">${i}.</b>`).join('')+'</div>'+
+  k.el.style.setProperty('--sp',[0,1,2,3,4,5].map(i=>i===sp?'var(--gr)':'var(--kl)').join(' '));
+  k.el.innerHTML='<div class="kr kopf"><span>Kniffel</span><small>Spielregel</small>'+[1,2,3,4,5,6].map(i=>`<b class="${i===sp+1?'jetzt':''}">${i}.</b>`).join('')+'</div>'+
    KF.slice(0,6).map((k,f)=>reihe(k[0],k[1],null,'',f)).join('')+reihe('gesamt','ohne Bonus',(b,z)=>z.o,'su')+reihe('Bonus','bei 63 oder mehr: 35',(b,z)=>z.bo||(b.s.slice(0,6).includes(null)?'':'—'),'su')+reihe('gesamt oberer Teil','',(b,z)=>z.O,'su dick')+
    KF.slice(6).map((k,f)=>reihe(k[0],k[1],null,'',f+6)).join('')+reihe('gesamt unterer Teil','',(b,z)=>z.u,'su')+reihe('gesamt oberer Teil','',(b,z)=>z.O,'su')+reihe('Endsumme','',(b,z)=>z.e,'su end')}
  function zeig(){const da=!!V&&V.p.length>0,d=dran();root.classList.toggle('leer',!da);root.classList.toggle('ende',!!(da&&V.e));root.classList.toggle('dran',d);
   if(wart&&Date.now()-wart>6000){wart=0;W.forEach(w=>w.b.classList.remove('schuettel'))}
-  let t='Warte, bis der Host Kniffel startet';if(da){const kn=V.r&&!roll&&knGleich(V.d);t=V.off?'Verbindung zum Host fehlt …':V.e?'Spiel vorbei':kn?(d?'Kniffel!':name()+' hat einen Kniffel!'):d?'Du bist dran':name()+' ist dran'}
+  let t='Warte, bis der Host Kniffel startet';if(da){const kn=V.r&&!roll&&knGleich(V.d);t=V.off?'Verbindung zum Host fehlt …':V.e?'Spiel vorbei':kn?(d?'Kniffel!':name()+' hat einen Kniffel!'):d?'Du bist dran':name()+' ist dran';if(schau&&gross.matches&&mitte()!==basis)t+=' · Blatt von '+(schau===ich()?'dir':(V.p.find(p=>p[0]===schau)||[])[1])}
   if(q('knt').textContent!==t)q('knt').textContent=t;
   W.forEach((w,i)=>{const h=da&&V.r?(d?halt:V.h)>>i&1:0;w.b.classList.toggle('halt',!!h);w.b.classList.toggle('blass',!da||!V.r);w.b.disabled=!(d&&V.r>0&&V.r<3&&!roll&&!wart);w.b.setAttribute('aria-pressed',!!h);w.b.setAttribute('aria-label',`Würfel ${i+1}`+(da&&V.r?`: ${V.d[i]}`:'')+(h?', behalten':''))});
   q('kntip').textContent=!da||V.e?'':V.p.some(p=>p[0]===ich())?d?(!V.r?'':V.r<3?'Tippe Würfel an, die du behalten willst':wahl<0?'Tippe jetzt ein Feld auf deinem Blatt an':''):V.r?`Wurf ${V.r} von 3`:'':'Du schaust zu. Beim nächsten Spiel bist du dabei.';
@@ -262,27 +305,27 @@ function knFeld(root,ich,tun,ton){root.classList.add('knf');
   const l=q('knl'),ls=da?JSON.stringify([V.p,V.c,V.e,V.z]):'';if(l.dataset.s!==ls){l.dataset.s=ls;l.textContent='';
    if(da&&V.e)(V.z||[]).forEach(([n,p,c],i)=>{const li=document.createElement('li');li.className='rang'+(i&&p===V.z[0][1]||!i?' sieg':'');const a=document.createElement('i');a.style.background=c;const s=document.createElement('span');s.textContent=`${V.z.findIndex(x=>x[1]===p)+1}. ${n}`;const b=document.createElement('b');b.textContent=p;li.append(a,s,b);l.append(li)});
    else if(da&&V.p.length>1)V.p.forEach(([i,n,c,o])=>{const li=document.createElement('li');if(i===V.c)li.className='an';const a=document.createElement('i');a.style.background=c;const s=document.createElement('span');s.textContent=n;const b=document.createElement('b');b.textContent=13-o+'/13';li.append(a,s,b);l.append(li)})}
-  blatt()}
- return{zeig,setz(v,b){if(b)B=b;const neu=v?[v.g,v.t,v.r].join():'',erst=!V;if(v&&V&&v.g!==V.g){const o=root.parentElement;if(o)o.scrollTop=0}V=v;
+  blaetter()}
+ return{zeig,setz(v,b,a){if(b)B=b;if(a)A=a;const neu=v?[v.g,v.t,v.r].join():'',erst=!V;if(v&&V&&v.g!==V.g){const o=root.parentElement;if(o)o.scrollTop=0}V=v;
    if(neu!==key){const wurf=v&&v.r>0&&!erst&&v.r>0,vorher=key;key=neu;wart=0;wahl=-1;halt=v?v.h:0;clearTimeout(roll);roll=0;W.forEach(w=>w.b.classList.remove('schuettel'));
     if(v&&v.r)W.forEach((w,i)=>{const fest=v.r>1&&v.h>>i&1;if(!fest||w.n!==v.d[i])dreh(w,v.d[i],wurf&&!fest)});
     if(wurf&&vorher){if(v.c!==ich())ton(true);roll=setTimeout(()=>{roll=0;zeig()},1150)}}
    zeig()}}}
 
 // ===== Kniffel beim Mitspieler =====
-const kn={v:null,b:knLeer(),q:0,bq:0,ac:null,buf:null};
+const kn={v:null,b:knLeer(),q:0,bq:{},a:{},ac:null,buf:null};
 function knTon(){try{kn.ac=kn.ac||new(window.AudioContext||window.webkitAudioContext)();kn.ac.resume();kn.buf=kn.buf||kn.ac.decodeAudioData(Uint8Array.from(atob(DICE),c=>c.charCodeAt(0)).buffer);kn.buf.then(b=>{const s=kn.ac.createBufferSource();s.buffer=b;s.connect(kn.ac.destination);s.start()})}catch(e){}}
 function knTun(o){const m=Object.assign({k:'kz'},o),noch=()=>kn.v&&kn.v.g===o.g&&kn.v.t===o.t&&kn.v.r===o.r;me.up(m);if(o.a!=='halt')[350,900,2000,3800].forEach(d=>setTimeout(()=>{if(noch())me.up(m)},d))}
 const knF=knFeld($('pkn'),()=>me.id,knTun,andere=>{if(!andere)knTon()});
 const knZahl=x=>Number.isInteger(x),knBlattOk=b=>b&&Array.isArray(b.s)&&b.s.length===13&&b.s.every(x=>x===null||knZahl(x));
 function knHoer(o){if(!knZahl(o.q))return;
- if(o.k==='kb'){if(o.id!==me.id||o.q<=kn.bq||!knBlattOk(o))return;kn.bq=o.q;kn.b={s:o.s,h:(Array.isArray(o.h)?o.h:[]).filter(knBlattOk).slice(0,5).map(b=>({s:b.s}))}}
+ if(o.k==='kb'){if(typeof o.id!=='string'||o.id.length>40||o.q<=(kn.bq[o.id]||0)||!knBlattOk(o))return;if(!kn.bq[o.id]&&Object.keys(kn.bq).length>60)kn.bq={},kn.a={};kn.bq[o.id]=o.q;const b={s:o.s,h:(Array.isArray(o.h)?o.h:[]).filter(knBlattOk).slice(0,5).map(b=>({s:b.s}))};if(o.id===me.id)kn.b=b;else kn.a[o.id]=b}
  else{if(o.q<=kn.q||!Array.isArray(o.p)||!Array.isArray(o.d))return;kn.q=o.q;
   kn.v=o.p.length&&o.d.length===5&&o.d.every(x=>knZahl(x)&&x>0&&x<7)?{g:o.g,t:o.t,r:o.r,d:o.d,h:o.h|0,e:o.e,c:o.c,p:o.p.map(p=>[p[0],okName(p[1]),okColor2(p[2]),knZahl(p[3])?p[3]:0]),z:Array.isArray(o.z)?o.z.map(z=>[okName(z[0]),knZahl(z[1])?z[1]:0,okColor2(z[2])]):undefined}:null;
   if(!kn.v||!kn.v.p.some(p=>p[0]===me.id))kn.b=knLeer()}
  knMal()}
 const okColor2=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#9aa0aa';
-function knMal(){const v=kn.v&&!me.ended?{...kn.v,off:!me.up2||Date.now()-me.seenHost>7000}:null;knF.setz(v,kn.b);
+function knMal(){const v=kn.v&&!me.ended?{...kn.v,off:!me.up2||Date.now()-me.seenHost>7000}:null;knF.setz(v,kn.b,kn.a);
  const d=!!v&&!v.e&&!v.off&&v.c===me.id,b=$('ptkn');b.classList.toggle('ruf',d&&!b.classList.contains('an'));const t=d&&!b.classList.contains('an')?'Kniffel: Du bist dran':'Kniffel';if(b.textContent!==t)b.textContent=t}
 // Zwei Seiten zum Wischen: Buzzer und Kniffel
 const pw=$('pwrap'),ptMal=()=>{const k=pw.scrollLeft>pw.clientWidth/2;$('ptbz').classList.toggle('an',!k);$('ptkn').classList.toggle('an',k);$('ptbz').setAttribute('aria-pressed',!k);$('ptkn').setAttribute('aria-pressed',k);$('ptabs').classList.toggle('kn',k);$('pfl').hidden=!k;$('pfr').hidden=k;knMal()};
