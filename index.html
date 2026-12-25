@@ -213,15 +213,13 @@ const DICE="SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMQAAAAAAAAAAAAAA//uQwAAA
 const KF=[['Einser','nur Einser zählen'],['Zweier','nur Zweier zählen'],['Dreier','nur Dreier zählen'],['Vierer','nur Vierer zählen'],['Fünfer','nur Fünfer zählen'],['Sechser','nur Sechser zählen'],
  ['Dreierpasch','alle Augen zählen'],['Viererpasch','alle Augen zählen'],['Full-House','25 Punkte'],['Kleine Straße','30 Punkte'],['Große Straße','40 Punkte'],['Kniffel','50 Punkte'],['Chance','alle Augen zählen']];
 const knGleich=d=>d.every(x=>x===d[0]);
-// Weiterer Kniffel, nachdem im Kniffel-Feld schon 50 stehen: 50 Extrapunkte, und er zählt als Joker für jedes freie Feld.
-const knJoker=(d,s)=>s[11]===50&&knGleich(d);
-function knPunkte(d,f,s){const a=[0,0,0,0,0,0,0];d.forEach(x=>a[x]++);const sum=d.reduce((x,y)=>x+y,0),max=Math.max(...a),
+// Pro Spiel zählt nur ein Kniffel: keine Extrapunkte und kein Joker, ein weiterer ist ein normaler Wurf.
+function knPunkte(d,f){const a=[0,0,0,0,0,0,0];d.forEach(x=>a[x]++);const sum=d.reduce((x,y)=>x+y,0),max=Math.max(...a),
  lauf=n=>[1,2,3,4,5,6].some(i=>i+n<=7&&Array.from({length:n},(_,j)=>a[i+j]).every(Boolean));
- if(knJoker(d,s))return f<6?5*(f+1):[30,30,25,30,40,50,30][f-6];
  if(f<6)return a[f+1]*(f+1);
  return[max>2?sum:0,max>3?sum:0,a.includes(3)&&a.includes(2)?25:0,lauf(4)?30:0,lauf(5)?40:0,max===5?50:0,sum][f-6]}
-function knSumme(b){const z=(i,j)=>b.s.slice(i,j).reduce((x,y)=>x+(y||0),0),o=z(0,6),bo=o>=63?35:0,x=50*(b.x||0),u=z(6,13)+x;return{o,bo,O:o+bo,x,u,e:o+bo+u}}
-const knLeer=()=>({s:Array(13).fill(null),x:0,h:[]});
+function knSumme(b){const z=(i,j)=>b.s.slice(i,j).reduce((x,y)=>x+(y||0),0),o=z(0,6),bo=o>=63?35:0,u=z(6,13);return{o,bo,O:o+bo,u,e:o+bo+u}}
+const knLeer=()=>({s:Array(13).fill(null),h:[]});
 const KDREH=[[0,0],[-90,0],[0,-90],[0,90],[90,0],[0,180]],KAUGEN=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
 // root: Platz für das Feld; ich(): eigene Kennung; tun(o): Zug an den Host; ton(): Würfelgeräusch
 function knFeld(root,ich,tun,ton){root.classList.add('knf');
@@ -236,14 +234,13 @@ function knFeld(root,ich,tun,ton){root.classList.add('knf');
  q('kns').onclick=e=>{const b=e.target.closest('button');if(!b||!dran()||roll||wart)return;const f=+b.dataset.f;wahl=wahl===f?-1:f;zeig()};
  function blatt(){const s=knSumme(B),mein=dran()&&V.r>0&&!roll,sp=B.h.length,s2=JSON.stringify([B,mein&&V.d,mein,wahl]);if(s2===sig)return;sig=s2;
   const alt=B.h.map(b=>({b,z:knSumme(b)})),zell=(v,c)=>`<b class="${c||''}">${v??''}</b>`,
-  reihe=(txt,regel,wert,cls,f)=>{const frei=mein&&f!==undefined&&B.s[f]===null,moegl=frei?knPunkte(V.d,f,B.s):0,jetzt=f===undefined?wert(B,s):B.s[f];let z='';
+  reihe=(txt,regel,wert,cls,f)=>{const frei=mein&&f!==undefined&&B.s[f]===null,moegl=frei?knPunkte(V.d,f):0,jetzt=f===undefined?wert(B,s):B.s[f];let z='';
    for(let i=0;i<6;i++)z+=i===sp?(frei?zell(moegl,'jetzt kann'):zell(f!==undefined&&jetzt===0?'—':jetzt,'jetzt')):alt[i]?zell(f===undefined?wert(alt[i].b,alt[i].z):alt[i].b.s[f]===0?'—':alt[i].b.s[f]):zell('');
    const t=frei?'button':'div';return`<${t} class="kr ${cls||''}${f===wahl&&frei?' wahl':''}"${frei?` data-f="${f}" aria-pressed="${f===wahl}"`:''}><span>${txt}</span><small>${regel}</small>${z}</${t}>`};
   q('kns').style.setProperty('--sp',[0,1,2,3,4,5].map(i=>i===sp?'var(--gr)':'var(--kl)').join(' '));
-  const mitX=B.x||B.h.some(b=>b.x);
   q('kns').innerHTML='<div class="kr kopf"><span>Kniffel</span><small>Spielregel</small>'+[1,2,3,4,5,6].map(i=>`<b class="${i===sp+1?'jetzt':''}">${i}.</b>`).join('')+'</div>'+
    KF.slice(0,6).map((k,f)=>reihe(k[0],k[1],null,'',f)).join('')+reihe('gesamt','ohne Bonus',(b,z)=>z.o,'su')+reihe('Bonus','bei 63 oder mehr: 35',(b,z)=>z.bo||(b.s.slice(0,6).includes(null)?'':'—'),'su')+reihe('gesamt oberer Teil','',(b,z)=>z.O,'su dick')+
-   KF.slice(6).map((k,f)=>reihe(k[0],k[1],null,'',f+6)).join('')+(mitX?reihe('Extra-Kniffel','je 50 Punkte',(b,z)=>z.x||'','su'):'')+reihe('gesamt unterer Teil','',(b,z)=>z.u,'su')+reihe('gesamt oberer Teil','',(b,z)=>z.O,'su')+reihe('Endsumme','',(b,z)=>z.e,'su end')}
+   KF.slice(6).map((k,f)=>reihe(k[0],k[1],null,'',f+6)).join('')+reihe('gesamt unterer Teil','',(b,z)=>z.u,'su')+reihe('gesamt oberer Teil','',(b,z)=>z.O,'su')+reihe('Endsumme','',(b,z)=>z.e,'su end')}
  function zeig(){const da=!!V&&V.p.length>0,d=dran();root.classList.toggle('leer',!da);root.classList.toggle('ende',!!(da&&V.e));root.classList.toggle('dran',d);
   if(wart&&Date.now()-wart>6000){wart=0;W.forEach(w=>w.b.classList.remove('schuettel'))}
   let t='Warte, bis der Host Kniffel startet';if(da){const kn=V.r&&!roll&&knGleich(V.d);t=V.off?'Verbindung zum Host fehlt …':V.e?'Spiel vorbei':kn?(d?'Kniffel!':name()+' hat einen Kniffel!'):d?'Du bist dran':name()+' ist dran'}
@@ -251,7 +248,7 @@ function knFeld(root,ich,tun,ton){root.classList.add('knf');
   W.forEach((w,i)=>{const h=da&&V.r?(d?halt:V.h)>>i&1:0;w.b.classList.toggle('halt',!!h);w.b.classList.toggle('blass',!da||!V.r);w.b.disabled=!(d&&V.r>0&&V.r<3&&!roll&&!wart);w.b.setAttribute('aria-pressed',!!h);w.b.setAttribute('aria-label',`Würfel ${i+1}`+(da&&V.r?`: ${V.d[i]}`:'')+(h?', behalten':''))});
   q('kntip').textContent=!da||V.e?'':V.p.some(p=>p[0]===ich())?d?(!V.r?'':V.r<3?'Tippe Würfel an, die du behalten willst':wahl<0?'Tippe jetzt ein Feld auf deinem Blatt an':''):V.r?`Wurf ${V.r} von 3`:'':'Du schaust zu. Beim nächsten Spiel bist du dabei.';
   const w=q('knw'),e=q('kne');w.hidden=!d||V.r>2;w.disabled=!!(roll||wart||V&&V.r&&halt===31);w.textContent=d&&V.r?`Nochmal würfeln (${3-V.r} übrig)`:'Würfeln';
-  if(d&&V.r&&wahl>=0){const p=knPunkte(V.d,wahl,B.s);e.hidden=false;e.disabled=!!(roll||wart);e.textContent=p?`${p} ${p===1?'Punkt':'Punkte'} bei ${KF[wahl][0]} eintragen`:`${KF[wahl][0]} streichen`;e.classList.toggle('streich',!p)}else e.hidden=true;
+  if(d&&V.r&&wahl>=0){const p=knPunkte(V.d,wahl);e.hidden=false;e.disabled=!!(roll||wart);e.textContent=p?`${p} ${p===1?'Punkt':'Punkte'} bei ${KF[wahl][0]} eintragen`:`${KF[wahl][0]} streichen`;e.classList.toggle('streich',!p)}else e.hidden=true;
   const l=q('knl'),ls=da?JSON.stringify([V.p,V.c,V.e,V.z]):'';if(l.dataset.s!==ls){l.dataset.s=ls;l.textContent='';
    if(da&&V.e)(V.z||[]).forEach(([n,p,c],i)=>{const li=document.createElement('li');li.className='rang'+(i&&p===V.z[0][1]||!i?' sieg':'');const a=document.createElement('i');a.style.background=c;const s=document.createElement('span');s.textContent=`${V.z.findIndex(x=>x[1]===p)+1}. ${n}`;const b=document.createElement('b');b.textContent=p;li.append(a,s,b);l.append(li)});
    else if(da&&V.p.length>1)V.p.forEach(([i,n,c,o])=>{const li=document.createElement('li');if(i===V.c)li.className='an';const a=document.createElement('i');a.style.background=c;const s=document.createElement('span');s.textContent=n;const b=document.createElement('b');b.textContent=13-o+'/13';li.append(a,s,b);l.append(li)})}
@@ -269,7 +266,7 @@ function knTun(o){const m=Object.assign({k:'kz'},o),noch=()=>kn.v&&kn.v.g===o.g&
 const knF=knFeld($('pkn'),()=>me.id,knTun,andere=>{if(!andere)knTon()});
 const knZahl=x=>Number.isInteger(x),knBlattOk=b=>b&&Array.isArray(b.s)&&b.s.length===13&&b.s.every(x=>x===null||knZahl(x));
 function knHoer(o){if(!knZahl(o.q))return;
- if(o.k==='kb'){if(o.id!==me.id||o.q<=kn.bq||!knBlattOk(o))return;kn.bq=o.q;kn.b={s:o.s,x:knZahl(o.x)?o.x:0,h:(Array.isArray(o.h)?o.h:[]).filter(knBlattOk).slice(0,5).map(b=>({s:b.s,x:knZahl(b.x)?b.x:0}))}}
+ if(o.k==='kb'){if(o.id!==me.id||o.q<=kn.bq||!knBlattOk(o))return;kn.bq=o.q;kn.b={s:o.s,h:(Array.isArray(o.h)?o.h:[]).filter(knBlattOk).slice(0,5).map(b=>({s:b.s}))}}
  else{if(o.q<=kn.q||!Array.isArray(o.p)||!Array.isArray(o.d))return;kn.q=o.q;
   kn.v=o.p.length&&o.d.length===5&&o.d.every(x=>knZahl(x)&&x>0&&x<7)?{g:o.g,t:o.t,r:o.r,d:o.d,h:o.h|0,e:o.e,c:o.c,p:o.p.map(p=>[p[0],okName(p[1]),okColor2(p[2]),knZahl(p[3])?p[3]:0]),z:Array.isArray(o.z)?o.z.map(z=>[okName(z[0]),knZahl(z[1])?z[1]:0,okColor2(z[2])]):undefined}:null;
   if(!kn.v||!kn.v.p.some(p=>p[0]===me.id))kn.b=knLeer()}
