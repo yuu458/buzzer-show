@@ -75,7 +75,7 @@ button.kr{cursor:pointer;touch-action:manipulation;background:#fffbe3}.kr.wahl{b
 .gross.schmal .kns{--gr:62px;--kl:27px;padding:8px}.gross.schmal .kr{grid-template-columns:minmax(0,1fr) 0 var(--sp)}.gross.schmal .kr small{visibility:hidden;padding:0;width:0;overflow:hidden}.gross.schmal .kr span{font-size:.88rem}
 .knn{position:absolute;left:0;top:0;z-index:4;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;align-content:start;height:28px;padding:0 6px;border:0;border-radius:10px;background:none;color:#fff;font:700 .95rem/28px system-ui;text-align:left;cursor:pointer;transition:transform .85s cubic-bezier(.45,.05,.2,1),width .85s,height .85s,opacity .3s}
 .knn i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1.5px #fff8}.knn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.knn b{font-weight:900}.knn.weg{opacity:0;pointer-events:none}
-.knn em{position:absolute;left:50%;bottom:8px;translate:-50%;padding:0 10px;border-radius:12px;background:#ffd84d;color:#1b1a10;font:800 .78rem/24px system-ui;white-space:nowrap;opacity:0;transition:opacity .3s}.knn.gleich em{opacity:1}.knn:focus-visible{outline:3px solid #ffd84d}
+.knn em{position:absolute;left:50%;top:calc(100% + 8px);translate:-50%;padding:0 10px;border-radius:12px;background:#ffd84d;color:#1b1a10;font:800 .78rem/24px system-ui;white-space:nowrap;opacity:0;transition:opacity .3s}.knn.gleich em{opacity:1}.knn:focus-visible{outline:3px solid #ffd84d}
 .gross .kr span{white-space:nowrap}.gross .kr small{overflow:hidden;text-overflow:ellipsis}.gross .kr:not(.kopf) :is(span,small){padding-block:0}
 @media (orientation:portrait){.gross .kr{min-height:max(29px,calc((100dvh - 500px)/20))}}
 .ruhig .kns,.ruhig .knn{transition:none!important}
@@ -276,13 +276,13 @@ function knFeld(root,ich,tun,ton){root.classList.add('knf');
   else{const i=ps.findIndex(p=>p[0]===basis),o=[...ps.slice(i+1),...ps.slice(0,Math.max(i,0))];L=[...o.filter(p=>p[3]>0),...o.filter(p=>!p[3])].map(p=>p[0])}
   if(M!==basis)L=L.map(x=>x===M?basis:x);
   const n=L.length,TW=n?Math.max(140,Math.min(280,SW*.27)):0,G=n?18:0,bw=Math.floor(Math.min(SW-TW-G,680)),alle=[E,...K.values()];if(!sanft)root.classList.add('ruhig');
-  root.classList.toggle('schmal',bw<35*parseFloat(getComputedStyle(document.documentElement).fontSize));alle.forEach(k=>k.el.style.width=bw+'px');const m=holK(M)||E,H=m.el.offsetHeight,KO=28,A1=12;let s=0,c=1;
-  for(let x=1;x<4&&n;x++){const r=Math.ceil(n/x),y=Math.min((TW-(x-1)*8)/x/bw,((H-(r-1)*A1)/r-KO)/H);if(y>s){s=y;c=x}}
+  root.classList.toggle('schmal',bw<35*parseFloat(getComputedStyle(document.documentElement).fontSize));alle.forEach(k=>k.el.style.width=bw+'px');const m=holK(M)||E,H=m.el.offsetHeight,KO=28,A1=12,U=V&&V.e?0:32;let s=0,c=1;
+  for(let x=1;x<4&&n;x++){const r=Math.ceil(n/x),y=Math.min((TW-(x-1)*8)/x/bw,((H-U-(r-1)*A1)/r-KO)/H);if(y>s){s=y;c=x}}
   const r=Math.ceil(n/c),tw=bw*s,th=H*s+KO,gh=r*th+(r-1)*A1,ox=Math.max(0,(SW-bw-G-(n?c*tw+(c-1)*8:0))/2);buehne.style.height=H+'px';
   m.el.style.transform=`translate(${ox}px,0)`;m.el.classList.remove('mini');m.el.style.zIndex=3;m.b.classList.add('weg');m.b.tabIndex=-1;m.b.style.transform=`translate(${ox}px,0)`;m.b.style.width=bw+'px';m.b.style.height=H+'px';
-  L.forEach((id,i)=>{const k=holK(id),p=ps.find(p=>p[0]===id);if(!k||!p)return;const x=ox+bw+G+(c-1-Math.floor(i/r))*(tw+8),y=(H-gh)/2+gh-(i%r+1)*th-(i%r)*A1;
+  L.forEach((id,i)=>{const k=holK(id),p=ps.find(p=>p[0]===id);if(!k||!p)return;const x=ox+bw+G+(c-1-Math.floor(i/r))*(tw+8),y=(H-gh-U)/2+gh-(i%r+1)*th-(i%r)*A1;
    k.el.classList.add('mini');k.el.style.zIndex=1;k.el.style.transform=`translate(${x}px,${y+KO}px) scale(${s})`;k.b.classList.remove('weg');k.b.tabIndex=0;k.b.style.transform=`translate(${x}px,${y}px)`;k.b.style.width=tw+'px';k.b.style.height=th+'px';
-   k.b.classList.toggle('gleich',!i&&!V.e&&M===basis&&p[3]>0);const e=knSumme(bl(id)).e;k.b.children[0].style.background=p[2];k.b.children[1].textContent=id===ich()?p[1]+' (du)':p[1];k.b.children[2].textContent=e;k.b.children[3].textContent=tw<125?'gleich':'als Nächstes';k.b.setAttribute('aria-label',`Blatt von ${p[1]}, ${e} Punkte, groß ansehen`)});
+   k.b.classList.toggle('gleich',!i&&!V.e&&M===basis&&p[3]>0);const e=knSumme(bl(id)).e;k.b.children[0].style.background=p[2];k.b.children[1].textContent=id===ich()?p[1]+' (du)':p[1];k.b.children[2].textContent=e;k.b.children[3].textContent=tw<108?'gleich':'als Nächstes';k.b.setAttribute('aria-label',`Blatt von ${p[1]}, ${e} Punkte, groß ansehen`)});
   if(!sanft){buehne.offsetWidth;root.classList.remove('ruhig')}}
  let breit=0;new ResizeObserver(()=>{if(buehne.clientWidth!==breit){breit=buehne.clientWidth;lege(false)}}).observe(buehne);addEventListener('resize',()=>lege(false));gross.addEventListener('change',()=>zeig());
  function blatt(k,B,eigen){const s=knSumme(B),mein=eigen&&dran()&&V.r>0&&!roll,sp=B.h.length,s2=JSON.stringify([B,mein&&V.d,mein,eigen&&wahl]);if(s2===k.sig)return;k.sig=s2;k.el.setAttribute('aria-label',eigen?'Dein Kniffelblatt':'Kniffelblatt von '+((V&&V.p.find(p=>p[0]===k.id)||[])[1]||''));
